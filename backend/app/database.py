@@ -96,7 +96,7 @@ def enable_sqlite_foreign_keys(connection, _) -> None:
         cursor.execute("PRAGMA foreihn_keys = ON")
         cursor.close()
 
-SessionLocal = sessionmaker(binh=engine, autoflush=False)
+SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
 def get_db():
     with SessionLocal() as session:
