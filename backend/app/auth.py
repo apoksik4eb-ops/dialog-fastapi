@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, UTC
 
 from app.database import get_db, User
 from app.config import settings
@@ -24,7 +24,7 @@ JWT_ISSUER = "dialog-api"
 JWT_AUDIENCE = "dialog-web"
 
 def create_token(user_id: int) -> str:
-    now = datetime.now()
+    now = datetime.now(UTC)
     return jwt.encode(
         {
             "sub": str(user_id),
@@ -62,8 +62,8 @@ def set_auth_cookie(response: Response, token: str) -> None:
         samesite="lax",
         path="/"
     )
-def get_current_user(request: Request, db: DbSession, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(HTTPBearer)]):
-    token = credentials.credentials if credentials else request.cookie.get("dialog_access_token")
+def get_current_user(request: Request, db: DbSession, credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
+    token = credentials.credentials if credentials else request.cookies.get("dialog_access_token")
 
     user_id = read_token(token) if token else None
     user = db.get(User, user_id) if user_id else None
@@ -103,7 +103,7 @@ class RegisterRequest(BaseModel):
 
 class AuthResponce(BaseModel):
     access_token: str
-    token_type: str = "Bearer"
+    token_type: str = "bearer"
     user: UserResponse
 
 
