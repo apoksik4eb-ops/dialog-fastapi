@@ -101,7 +101,7 @@ class RegisterRequest(BaseModel):
         return value
 
 
-class AuthResponce(BaseModel):
+class AuthResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
@@ -112,7 +112,7 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=128)
     
 
-@router.post("/register", response_model=AuthResponce, status_code=status.HTTP_201_CREATED)
+@router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, response: Response, db: DbSession):
     user = User(
         name=payload.name,
@@ -134,11 +134,11 @@ def register(payload: RegisterRequest, response: Response, db: DbSession):
     token = create_token(user.id)
     set_auth_cookie(response, token)
 
-    return AuthResponce(access_token=token, user=user)
+    return AuthResponse(access_token=token, user=user)
 
 
-@router.post("/login", response_model=AuthResponce)
-def login(payload: LoginRequest, response: Response, db: DbSession) -> AuthResponce:
+@router.post("/login", response_model=AuthResponse)
+def login(payload: LoginRequest, response: Response, db: DbSession) -> AuthResponse:
     email = str(payload.email).lower()
     user = db.scalar(select(User).where(User.email == email))
 
@@ -151,7 +151,7 @@ def login(payload: LoginRequest, response: Response, db: DbSession) -> AuthRespo
     token = create_token(user.id)
     set_auth_cookie(response, token)
 
-    return AuthResponce(access_token=token, user=user)
+    return AuthResponse(access_token=token, user=user)
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(response: Response):
