@@ -65,10 +65,10 @@ class Chat(Base):
     )
 
 class Message(Base):
-    __tablename__ = "messges"
+    __tablename__ = "messages"
     __table_args__ = (
         CheckConstraint("role IN ('user', 'assistant')"),
-        Index("idx_messges_chat_created", "chat_id", "created_at")
+        Index("idx_messages_chat_created", "chat_id", "created_at")
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

@@ -37,7 +37,7 @@ class PolzaClient:
 
     async def complete(self, model_id: str, messages: list[dict[str, str]]) -> str:
         if not settings.polza_api_key:
-            return PolzaError("На сервере не настроен POLZA_API_KEY")
+            raise PolzaError("На сервере не настроен POLZA_API_KEY")
         
         response = await self._request(
             "POST",
