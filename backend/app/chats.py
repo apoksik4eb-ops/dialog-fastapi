@@ -20,7 +20,7 @@ class ChatResponse(BaseModel):
     id: int
     title: str
     created_at: datetime
-    udpdated_at: datetime
+    updated_at: datetime
 
 class MessageResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -66,7 +66,7 @@ class SendMessageResponse(BaseModel):
     assistant_message: MessageResponse
 
 class ModelResponse(BaseModel):
-    id: int
+    id: str
     name: str
 
 
@@ -92,7 +92,7 @@ async def list_models() -> list[dict[str, str]]:
         ) from exc
     
 @router.get("/chats", response_model=list[ChatResponse])
-async def list_chats(user: CurrentUser, db: DbSession):
+def list_chats(user: CurrentUser, db: DbSession):
     return list(
         db.scalars(
             select(Chat)

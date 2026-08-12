@@ -50,7 +50,7 @@ function setEmptyState(isEmpty) {
 
 function renderChats() {
     const query = elements.chatSearch.value.trim().toLowerCase();
-    const visibleChats = state.chats.filter(chat => chat.chat.title.toLowerCase().includes(query))
+    const visibleChats = state.chats.filter(chat => chat.title.toLowerCase().includes(query))
 
     elements.chatHistory.replaceChildren();
     elements.emptyHistory.classList.toggle("hidden", visibleChats.length > 0);
@@ -90,7 +90,7 @@ function renderModels() {
 
     state.models.forEach(model => {
         const option = document.createElement("option");
-        option.value = moddel.id;
+        option.value = model.id;
         option.textContent = model.name || model.id
         elements.modelSelect.appendChild(option);
     });
@@ -272,6 +272,13 @@ elements.logoutButton.addEventListener("click", async () => {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
     window.location.assign("/login.html");
 });
+
+function scrollToBottom() {
+    const viewport = elements.chatViewport || elements.messages;
+    if (viewport) {
+        viewport.scrollTop = viewport.scrollHeight;
+    }
+}
 
 updateComposer();
 initialize();
