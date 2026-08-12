@@ -4,7 +4,9 @@ from typing import Any
 import httpx
 
 class PolzaError(Exception):
-    pass
+    def __init__(self, message, status_code: int = 502):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class PolzaClient:
@@ -22,8 +24,11 @@ class PolzaClient:
 
     async def list_models(self) -> list[dict[str, str]]:
         response = await self._request("GET", "/models")
+        payload = self._json(response)
+        data = payload.get("data", [])
+
         models = []
-        for item in self._json(response).get("data", []):
+        for item in data:
             if not isinstance(item, dict) or not self._is_chat_model(item):
                 continue
 
@@ -50,11 +55,11 @@ class PolzaClient:
         except (KeyError, IndexError, TypeError) as exc:
             raise PolzaError("Pozla.ai вернул ответ неизвестного формата") from exc        
         if not isinstance(content, str) or not content.strip():
-            raise PolzaError("Моель вернула пустой ответ")
+            raise PolzaError("Модель вернула пустой ответ")
         
         return content.strip()
 
-    async def _request(self, method: str, path: str, **kwargs: Any):
+    async def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         try:
             response = await self.client.request(
                 method, path, headers=self.headers(), **kwargs
@@ -73,21 +78,21 @@ class PolzaClient:
             message = None
             raise PolzaError(message or "Polza.ai вернул ошибку")
         
-        @staticmethod
-        def _json(response: httpx.Response) -> dict[str, Any]:
-            try:
-                payload = response.json()
-            except ValueError as exc:
-                raise PolzaError("Polza.ai вернул некорректный ответ")
+    @staticmethod
+    def _json(response: httpx.Response) -> dict[str, Any]:
+        try:
+            payload = response.json()
+        except ValueError as exc:
+            raise PolzaError("Polza.ai вернул некорректный ответ")
             
-            if not isinstance(payload, dict):
-                raise PolzaError("Polza.ai вернул ответ неизвестного формата")
+        if not isinstance(payload, dict):
+            raise PolzaError("Polza.ai вернул ответ неизвестного формата")
             
-            return payload
+        return payload
         
-        @staticmethod
-        def _is_chat_model(model: dict[str, Any]) -> bool:
-            endpoints = model.get("endpoints") or []
-            return model.get("type") == "chat" or "/v1/chat/completions" in endpoints
+    @staticmethod
+    def _is_chat_model(model: dict[str, Any]) -> bool:
+        endpoints = model.get("endpoints") or []
+        return model.get("type") == "chat" or "/v1/chat/completions" in endpoints
 
 polza = PolzaClient()
